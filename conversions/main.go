@@ -1,0 +1,25 @@
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+)
+
+func main() {
+	fmt.Println("type conversion")
+	fmt.Println("rate pizza from 1 to 5")
+	reader := bufio.NewReader(os.Stdin)
+
+	input, _ := reader.ReadString('\n')
+	fmt.Println("user rating, ", input)
+
+	numRating, err := strconv.ParseFloat(strings.TrimSpace(input), 64)
+	if err != nil {
+		fmt.Println(err)
+	} else {
+		fmt.Println("add 1 to rating", numRating+1)
+	}
+}
