@@ -37,4 +37,11 @@ func main() {
 	sort.Ints(scores)
 	fmt.Println(scores)
 
+	// remove a value
+
+	var places = []string{"delhi", "mumbai", "jaipur", "chennai", "goa"}
+	fmt.Println(places)
+	index := 2
+	places = append(places[:index], places[index+1:]...)
+	fmt.Println(places)
 }
