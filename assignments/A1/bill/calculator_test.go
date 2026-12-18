@@ -1,6 +1,14 @@
 package bill
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
+
+func almostEqual(a, b float64) bool {
+	const epsilon = 0.000001
+	return math.Abs(a-b) < epsilon
+}
 
 func TestCalculateBill(t *testing.T) {
 	tests := []struct {
@@ -88,8 +96,28 @@ func TestCalculateBill(t *testing.T) {
 				t.Fatalf("unexpected error: %v", err)
 			}
 
-			if got != tt.expected {
-				t.Errorf("expected %+v, got %+v", tt.expected, got)
+			if !almostEqual(got.PlanFee, tt.expected.PlanFee) {
+				t.Errorf("PlanFee: expected %.2f, got %.2f", tt.expected.PlanFee, got.PlanFee)
+			}
+
+			if !almostEqual(got.DataCharge, tt.expected.DataCharge) {
+				t.Errorf("DataCharge: expected %.2f, got %.2f", tt.expected.DataCharge, got.DataCharge)
+			}
+
+			if !almostEqual(got.VoiceCharge, tt.expected.VoiceCharge) {
+				t.Errorf("VoiceCharge: expected %.2f, got %.2f", tt.expected.VoiceCharge, got.VoiceCharge)
+			}
+
+			if !almostEqual(got.Subtotal, tt.expected.Subtotal) {
+				t.Errorf("Subtotal: expected %.2f, got %.2f", tt.expected.Subtotal, got.Subtotal)
+			}
+
+			if !almostEqual(got.Tax, tt.expected.Tax) {
+				t.Errorf("Tax: expected %.2f, got %.2f", tt.expected.Tax, got.Tax)
+			}
+
+			if !almostEqual(got.Total, tt.expected.Total) {
+				t.Errorf("Total: expected %.2f, got %.2f", tt.expected.Total, got.Total)
 			}
 		})
 	}
