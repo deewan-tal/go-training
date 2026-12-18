@@ -3,14 +3,18 @@ package main
 import (
 	"fmt"
 	"net/http"
+
+	"github.com/go-chi/chi/v5"
 )
 
 func main() {
-	http.HandleFunc("/health", healthHandler)
+	r := chi.NewRouter()
+
+	r.Get("/health", healthHandler)
 
 	fmt.Println("server running on :8080")
 
-	err := http.ListenAndServe(":8080", nil)
+	err := http.ListenAndServe(":8080", r)
 	if err != nil {
 		panic(err)
 	}
