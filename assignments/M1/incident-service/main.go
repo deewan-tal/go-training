@@ -4,9 +4,10 @@ import (
 	"fmt"
 	"net/http"
 
-	"incident-service/internal/alarm"
-
 	"github.com/go-chi/chi/v5"
+
+	"incident-service/internal/alarm"
+	"incident-service/internal/auth"
 )
 
 func main() {
@@ -14,8 +15,9 @@ func main() {
 
 	r.Get("/health", healthHandler)
 
+	r.Post("/auth/login", auth.Login)
+
 	r.Get("/alarms/{id}", alarm.GetAlarm)
-	r.Post("/alarms", alarm.CreateAlarm)
 
 	fmt.Println("server running on :8080")
 
@@ -26,5 +28,5 @@ func main() {
 }
 
 func healthHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintln(w, "OK")
+	w.Write([]byte("OK"))
 }
