@@ -14,6 +14,16 @@ type LoginResponse struct {
 	AccessToken string `json:"access_token"`
 }
 
+var user = struct {
+	Email    string
+	Password string
+	ID       string
+}{
+	Email:    "admin@example.com",
+	Password: "password",
+	ID:       "user-123",
+}
+
 func Login(w http.ResponseWriter, r *http.Request) {
 	var req LoginRequest
 
@@ -24,8 +34,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Temporary hardcoded user.
-	if req.Email != "admin@example.com" ||
-		req.Password != "password" {
+	if req.Email != user.Email || req.Password != user.Password {
 		http.Error(w, "invalid credentials", http.StatusUnauthorized)
 		return
 	}

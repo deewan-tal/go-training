@@ -8,6 +8,7 @@ import (
 
 	"incident-service/internal/alarm"
 	"incident-service/internal/auth"
+	"incident-service/internal/middleware"
 )
 
 func main() {
@@ -17,7 +18,7 @@ func main() {
 
 	r.Post("/auth/login", auth.Login)
 
-	r.Get("/alarms/{id}", alarm.GetAlarm)
+	r.With(middleware.JWT).Get("/alarms/{id}", alarm.GetAlarm)
 
 	fmt.Println("server running on :8080")
 
