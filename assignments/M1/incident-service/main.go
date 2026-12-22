@@ -13,12 +13,23 @@ import (
 
 func main() {
 	r := chi.NewRouter()
+	r.Use(middleware.Logging)
 
 	r.Get("/health", healthHandler)
 
 	r.Post("/auth/login", auth.Login)
 
-	r.With(middleware.JWT).Get("/alarms/{id}", alarm.GetAlarm)
+	// Repository
+	alarmRepository := alarm.NewInMemoryRepository()
+
+	// Service
+	alarmService := alarm.NewService(alarmRepository)
+
+	// Handler
+	alarmHandler := alarm.NewHandler(alarmService)
+
+	r.With(middleware.JWT).
+		Get("/alarms/{id}", alarmHandler.GetAlarm)
 
 	fmt.Println("server running on :8080")
 

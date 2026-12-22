@@ -14,17 +14,28 @@ type Alarm struct {
 	Status string `json:"status"`
 }
 
+type Handler struct {
+	service *Service
+}
+
+func NewHandler(service *Service) *Handler {
+	return &Handler{
+		service: service,
+	}
+}
+
 type CreateAlarmRequest struct {
 	Network  string `json:"network"`
 	Severity string `json:"severity"`
 }
 
-func GetAlarm(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) GetAlarm(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 
-	alarm := Alarm{
-		ID:     id,
-		Status: "active",
+	alarm, err := h.service.GetAlarm(r.Context(), id)
+	if err != nil {
+		http.Error(w, "alarm not found", http.StatusNotFound)
+		return
 	}
 
 	w.Header().Set("Content-Type", "application/json")
