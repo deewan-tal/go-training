@@ -1,11 +1,14 @@
 package main
 
 import (
+	"context"
 	"fmt"
+	"log"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
 
+	"incident-service/database"
 	"incident-service/internal/alarm"
 	"incident-service/internal/auth"
 	"incident-service/internal/middleware"
@@ -14,6 +17,23 @@ import (
 func main() {
 	r := chi.NewRouter()
 	r.Use(middleware.Logging)
+
+	ctx := context.Background()
+
+	databaseURL := "postgres://incident:secret@localhost:5432/incident_db?sslmode=disable"
+
+	pool, err := database.NewPostgresPool(ctx, databaseURL)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	defer pool.Close()
+
+	if err := pool.Ping(ctx); err != nil {
+		log.Fatal(err)
+	}
+
+	log.Println("connected to PostgreSQL")
 
 	r.Get("/health", healthHandler)
 
@@ -33,9 +53,9 @@ func main() {
 
 	fmt.Println("server running on :8080")
 
-	err := http.ListenAndServe(":8080", r)
-	if err != nil {
-		panic(err)
+	perr := http.ListenAndServe(":8080", r)
+	if perr != nil {
+		panic(perr)
 	}
 }
 
