@@ -3,10 +3,12 @@ package main
 import (
 	"bufio"
 	"cdr/cdr"
+	"context"
 	"fmt"
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 func main() {
@@ -49,6 +51,9 @@ func main() {
 		panic(err)
 	}
 
-	summary := cdr.Process(cdrs, 3)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
+	summary := cdr.Process(ctx, cdrs, 3)
 	fmt.Printf("Final Summary: %+v\n", summary)
 }

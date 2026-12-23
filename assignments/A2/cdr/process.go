@@ -1,11 +1,12 @@
 package cdr
 
 import (
+	"context"
 	"fmt"
 	"sync"
 )
 
-func Process(cdrs []CDR, workerCount int) Summary {
+func Process(ctx context.Context, cdrs []CDR, workerCount int) Summary {
 	fmt.Printf("[PROCESS] starting with %d workers and %d CDRs\n",
 		workerCount, len(cdrs))
 
@@ -21,7 +22,7 @@ func Process(cdrs []CDR, workerCount int) Summary {
 
 		go func() {
 			defer wg.Done()
-			worker(workerID, jobs, results)
+			worker(ctx, workerID, jobs, results)
 		}()
 	}
 
@@ -39,9 +40,23 @@ func Process(cdrs []CDR, workerCount int) Summary {
 		close(done)
 	}()
 
+	cancelled := false
+
 	for _, cdr := range cdrs {
 		fmt.Printf("[PROCESS] sending CDR %s to jobs\n", cdr.ID)
-		jobs <- cdr
+
+		select {
+		case jobs <- cdr:
+			fmt.Printf("[PROCESS] CDR %s sent to jobs\n", cdr.ID)
+
+		case <-ctx.Done():
+			fmt.Println("[PROCESS] context cancelled while sending jobs")
+			cancelled = true
+		}
+
+		if cancelled {
+			break
+		}
 	}
 
 	close(jobs)

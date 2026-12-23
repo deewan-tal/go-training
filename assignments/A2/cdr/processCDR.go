@@ -1,25 +1,36 @@
 package cdr
 
-import "fmt"
+import (
+	"context"
+	"fmt"
+	"time"
+)
 
-func processCDR(cdr CDR) Summary {
+func processCDR(ctx context.Context, cdr CDR) Summary {
 	fmt.Printf("[PROCESSCDR] CDR %s started (Caller=%s, Callee=%s, Duration=%d)\n",
 		cdr.ID, cdr.Caller, cdr.Callee, cdr.Duration)
 
-	result := Summary{
-		TotalRecords:  1,
-		TotalDuration: cdr.Duration,
-		ShortCalls:    0,
-		LongCalls:     0,
+	select {
+	case <-time.After(1 * time.Second):
+		// processing finished
+
+	case <-ctx.Done():
+		fmt.Printf("[PROCESS] CDR %s cancelled\n", cdr.ID)
+		return Summary{}
 	}
 
+	var summary Summary
+
+	summary.TotalRecords = 1
+	summary.TotalDuration = cdr.Duration
+
 	if cdr.Duration <= 60 {
-		result.ShortCalls = 1
+		summary.ShortCalls = 1
 	} else {
-		result.LongCalls = 1
+		summary.LongCalls = 1
 	}
 
 	fmt.Printf("[PROCESSCDR] CDR %s finished\n", cdr.ID)
 
-	return result
+	return summary
 }
