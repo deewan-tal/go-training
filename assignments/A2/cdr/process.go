@@ -6,7 +6,7 @@ import (
 	"sync"
 )
 
-func Process(ctx context.Context, cdrs []CDR, workerCount int) Summary {
+func Process(ctx context.Context, cdrs []CDR, workerCount int) (Summary, error) {
 	fmt.Printf("[PROCESS] starting with %d workers and %d CDRs\n",
 		workerCount, len(cdrs))
 
@@ -65,5 +65,9 @@ func Process(ctx context.Context, cdrs []CDR, workerCount int) Summary {
 	<-done
 
 	fmt.Printf("[PROCESS] final summary: %+v\n", summary)
-	return summary
+
+	if ctx.Err() != nil {
+		return summary, ctx.Err()
+	}
+	return summary, nil
 }

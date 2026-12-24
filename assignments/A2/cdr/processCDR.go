@@ -15,7 +15,7 @@ func processCDR(ctx context.Context, cdr CDR) (Summary, error) {
 		// processing finished
 
 	case <-ctx.Done():
-		fmt.Printf("[PROCESS] CDR %s cancelled\n", cdr.ID)
+		fmt.Printf("[PROCESSCDR] CDR %s cancelled\n", cdr.ID)
 		return Summary{}, ctx.Err()
 	}
 

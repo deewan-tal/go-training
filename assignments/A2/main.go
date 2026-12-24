@@ -54,6 +54,9 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 
-	summary := cdr.Process(ctx, cdrs, 3)
+	summary, err := cdr.Process(ctx, cdrs, 3)
+	if err != nil {
+		fmt.Printf("Processing failed: %v\n", err)
+	}
 	fmt.Printf("Final Summary: %+v\n", summary)
 }
