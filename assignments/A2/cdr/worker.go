@@ -21,7 +21,12 @@ func worker(ctx context.Context, id int, jobs <-chan CDR, results chan<- Summary
 
 			fmt.Printf("[WORKER-%d] picked CDR %s\n", id, cdr.ID)
 
-			result := processCDR(ctx, cdr)
+			result, err := processCDR(ctx, cdr)
+
+			if err != nil {
+				fmt.Printf("[WORKER-%d] CDR %s failed: %v\n", id, cdr.ID, err)
+				return
+			}
 
 			fmt.Printf("[WORKER-%d] sending result for CDR %s\n", id, cdr.ID)
 

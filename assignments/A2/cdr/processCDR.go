@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-func processCDR(ctx context.Context, cdr CDR) Summary {
+func processCDR(ctx context.Context, cdr CDR) (Summary, error) {
 	fmt.Printf("[PROCESSCDR] CDR %s started (Caller=%s, Callee=%s, Duration=%d)\n",
 		cdr.ID, cdr.Caller, cdr.Callee, cdr.Duration)
 
@@ -16,7 +16,7 @@ func processCDR(ctx context.Context, cdr CDR) Summary {
 
 	case <-ctx.Done():
 		fmt.Printf("[PROCESS] CDR %s cancelled\n", cdr.ID)
-		return Summary{}
+		return Summary{}, ctx.Err()
 	}
 
 	var summary Summary
@@ -32,5 +32,5 @@ func processCDR(ctx context.Context, cdr CDR) Summary {
 
 	fmt.Printf("[PROCESSCDR] CDR %s finished\n", cdr.ID)
 
-	return summary
+	return summary, nil
 }
